@@ -671,9 +671,10 @@
   .cfs-abar.ng { background: #e74c3c; border: 1px solid #c0392b; }
   .cfs-abar.zero { background: #fadbd8; border: 1px dashed #f1948a; }
   .cfs-baseline { position: absolute; left: 0; right: 0; border-top: 2px solid #8fa3b5; z-index: 2; }
-  .cfs-lbls { display: flex; gap: 12px; padding: 0 4px; margin-top: 5px; }
-  .cfs-lbl { flex: 1; text-align: center; font-size: 0.85rem; color: var(--muted); font-weight: 700; line-height: 1.35; }
-  .cfs-lbl b { display: block; font-size: 1.7rem; font-weight: 900; color: var(--text); }
+  .cfs-lbls { display: flex; gap: 10px; padding: 0 4px; margin-top: 5px; }
+  .cfs-lbl { flex: 1 1 0; min-width: 0; text-align: center; font-size: 0.82rem; color: var(--muted); font-weight: 700; line-height: 1.35; }
+  /* 大數字：桌機大、窄螢幕自動縮小，避免三欄重疊 */
+  .cfs-lbl b { display: block; font-size: clamp(0.95rem, 3.4vw, 1.55rem); font-weight: 900; color: var(--text); white-space: nowrap; }
   .cfs-break { display: block; margin-top: 3px; font-size: 0.7rem; font-weight: 500; color: var(--muted); line-height: 1.45; word-break: break-word; }
   /* 明細中的代號：與說明文字同大小、不加底色 */
   .cfs-code {
@@ -772,6 +773,7 @@
   <div class="tab active" onclick="switchTab('mortgage')" data-i18n="tab_mortgage">🏠 房貸方案</div>
   <div class="tab" onclick="switchTab('loan')" data-i18n="tab_loan">💳 信貸方案</div>
   <div class="tab" onclick="switchTab('multi')"><span data-i18n="tab_multi">🧪 多重貸款配息</span><span class="test-badge">TEST</span></div>
+  <div class="tab" onclick="switchTab('combo')"><span data-i18n="tab_combo">🧭 房貸＋信貸方案</span><span class="test-badge">NEW</span></div>
 </div>
 
 <div class="main">
@@ -1133,6 +1135,72 @@
     </div>
   </div>
 
+  <!-- ========== 房貸＋信貸整合方案 ========== -->
+  <div id="panel-combo" class="panel">
+    <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;line-height:1.5;" data-i18n="cb_intro">
+      💡 本頁直接整合「🏠 房貸方案」與「💳 信貸方案」兩個分頁的試算結果，合併呈現每月總繳款、總配息與淨現金流。請到那兩個分頁修改資料，這裡會即時更新。
+    </div>
+
+    <!-- 來源摘要（唯讀，連動兩分頁） -->
+    <div class="grid-2 grid-cards" style="margin-bottom:10px;">
+      <div class="card" style="min-width:0;">
+        <div class="card-title-row"><div class="card-title" data-i18n="cb_src_m">🏠 房貸方案 · 整合結果</div>
+          <button class="btn-collapse" onclick="switchTab('mortgage')" data-i18n="cb_goto">✎ 前往編輯</button></div>
+        <div class="card-results" id="cb_m_results"></div>
+      </div>
+      <div class="card" style="min-width:0;">
+        <div class="card-title-row"><div class="card-title" data-i18n="cb_src_l">💳 信貸方案 · 整合結果</div>
+          <button class="btn-collapse" onclick="switchTab('loan')" data-i18n="cb_goto">✎ 前往編輯</button></div>
+        <div class="card-results" id="cb_l_results"></div>
+      </div>
+    </div>
+
+    <!-- 總結 Summary bar -->
+    <div class="summary-bar" id="cb_summary"></div>
+
+    <!-- 每月現金流總結（瀑布圖 + 大字卡） -->
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-title-row">
+        <div class="card-title" data-i18n="cfs_title">📊 每月現金流總結</div>
+      </div>
+      <div id="cb_cf_summary"></div>
+    </div>
+
+    <!-- 每年現金流走勢（全寬） -->
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-title-row">
+        <div class="card-title" data-i18n="chart_cashflow_title">📈 每年現金流走勢</div>
+        <button class="btn-collapse" id="btn_cb_chart" onclick="toggleCard('cb_chart_body','btn_cb_chart')">▲ 收合</button>
+      </div>
+      <div id="cb_chart_body"><div style="position:relative;height:320px;"><canvas id="cb_cashflow_chart"></canvas></div></div>
+    </div>
+
+    <!-- 逐年明細（折疊） -->
+    <div class="collapse-header" onclick="toggleCollapse('cb_table','cb_toggle')">
+      <span data-i18n="cb_table_title">📋 逐年明細（房貸＋信貸）</span>
+      <span class="toggle-icon" id="cb_toggle" data-i18n="expand">▶ 點擊展開</span>
+    </div>
+    <div class="collapse-body" id="cb_table">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th style="text-align:center;" data-i18n="cb_th_year">年度</th>
+            <th data-i18n="cb_th_mpay">房貸年繳（元）</th><th data-i18n="cb_th_lpay">信貸年繳（元）</th>
+            <th data-i18n="cb_th_totalpay">年繳合計（元）</th>
+            <th data-i18n="cb_th_divyr">年配息（元）</th><th data-i18n="cb_th_netyr">年淨現金流（元）</th>
+          </tr></thead>
+          <tbody id="cb_amort_body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 免責聲明 -->
+    <div class="disclaimer-bar">
+      <div class="disc-title" id="disc_title_combo"></div>
+      <div id="disc_text_combo"></div>
+    </div>
+  </div>
+
 </div><!-- /main -->
 
 <!-- 浮水印層（可開關） -->
@@ -1231,7 +1299,18 @@ let lang = 'zh';
 const i18n = {
   zh: {
     app_title:'房貸 · 信貸 試算工具', app_subtitle:'整合配息基金策略，輕鬆規劃您的財務計畫',
-    tab_mortgage:'🏠 房貸方案', tab_loan:'💳 信貸方案', tab_multi:'🧪 多重貸款配息',
+    tab_mortgage:'🏠 房貸方案', tab_loan:'💳 信貸方案', tab_multi:'🧪 多重貸款配息', tab_combo:'🧭 房貸＋信貸方案',
+    cb_intro:'💡 一頁整合「房貸 ＋ 信貸 ＋ 配息投資」，快速看出每月總繳款、總配息與淨現金流。金額單位跟隨頂端「單位」設定。',
+    cb_m_title:'房貸', cb_l_title:'信貸', cb_i_title:'配息投資', cb_auto:'↺ 自動',
+    cb_m_loan:'房貸金額', cb_m_years:'貸款年限', cb_m_grace:'寬限期', cb_m_rate:'房貸利率',
+    cb_l_loan:'信貸金額', cb_l_months:'還款期數', cb_l_grace:'寬限期', cb_l_rate:'信貸利率',
+    cb_i_amt:'投入配息金額', cb_i_rate:'年化配息率', cb_i_mdiv:'每月基金配息',
+    cb_m_grace_pay:'寬限期月付（利息）', cb_m_repay_pay:'還本期月付（本利）',
+    cb_l_pay:'信貸月付（本利）', cb_l_grace_pay:'寬限期月付（利息）',
+    cb_total_pay:'月付合計', cb_month_div:'每月配息', cb_net_grace:'寬限期淨現金流', cb_net_repay:'還本期淨現金流',
+    cb_src_m:'🏠 房貸方案 · 整合結果', cb_src_l:'💳 信貸方案 · 整合結果', cb_goto:'✎ 前往編輯',
+    cb_table_title:'📋 逐年明細（房貸＋信貸）', cb_th_year:'年度', cb_th_mpay:'房貸年繳（元）', cb_th_lpay:'信貸年繳（元）',
+    cb_th_totalpay:'年繳合計（元）', cb_th_divyr:'年配息（元）', cb_th_netyr:'年淨現金流（元）',
     m_title:'🏦 原有房貸資料', btn_clear_example:'清除範例', btn_restore_example:'恢復範例',
     btn_clear_fields:'🗑 清除', btn_restore_snap:'↩ 還原', btn_restore_snap_ready:'↩ 還原 · 剛才',
     m_loan_amt:'原本貸款金額', m_loan_years:'貸款年限', m_grace:'寬限期', m_grace_rate:'寬限期利率', m_rate:'寬限後年利率',
@@ -1320,7 +1399,18 @@ const i18n = {
   },
   en: {
     app_title:'Mortgage · Loan Calculator', app_subtitle:'Integrated dividend fund strategy for financial planning',
-    tab_mortgage:'🏠 Mortgage', tab_loan:'💳 Personal Loan', tab_multi:'🧪 Multi-Loan',
+    tab_mortgage:'🏠 Mortgage', tab_loan:'💳 Personal Loan', tab_multi:'🧪 Multi-Loan', tab_combo:'🧭 Mortgage + Loan',
+    cb_intro:'💡 One page combining Mortgage + Personal Loan + Dividend investing — see total monthly payment, dividends and net cash flow at a glance. Amount unit follows the top selector.',
+    cb_m_title:'Mortgage', cb_l_title:'Loan', cb_i_title:'Dividend', cb_auto:'↺ Auto',
+    cb_m_loan:'Loan Amount', cb_m_years:'Term (yr)', cb_m_grace:'Grace', cb_m_rate:'Mortgage Rate',
+    cb_l_loan:'Loan Amount', cb_l_months:'Term (mo.)', cb_l_grace:'Grace', cb_l_rate:'Loan Rate',
+    cb_i_amt:'Invested Amount', cb_i_rate:'Dividend Rate', cb_i_mdiv:'Monthly Dividend',
+    cb_m_grace_pay:'Grace Payment (Int.)', cb_m_repay_pay:'Repayment (P+I)',
+    cb_l_pay:'Loan Payment (P+I)', cb_l_grace_pay:'Grace Payment (Int.)',
+    cb_total_pay:'Total Payment', cb_month_div:'Monthly Dividend', cb_net_grace:'Grace Net CF', cb_net_repay:'Repayment Net CF',
+    cb_src_m:'🏠 Mortgage · Combined', cb_src_l:'💳 Loan · Combined', cb_goto:'✎ Edit',
+    cb_table_title:'📋 Yearly Detail (Mortgage + Loan)', cb_th_year:'Year', cb_th_mpay:'Mortgage/yr', cb_th_lpay:'Loan/yr',
+    cb_th_totalpay:'Total/yr', cb_th_divyr:'Dividend/yr', cb_th_netyr:'Net CF/yr',
     m_title:'🏦 Original Mortgage', btn_clear_example:'Clear Example', btn_restore_example:'Restore Example',
     btn_clear_fields:'🗑 Clear', btn_restore_snap:'↩ Restore', btn_restore_snap_ready:'↩ Restore · just now',
     m_loan_amt:'Loan Amount', m_loan_years:'Loan Term', m_grace:'Grace Period', m_grace_rate:'Grace Period Rate', m_rate:'Post-Grace Rate',
@@ -1421,7 +1511,7 @@ function setLang(l) {
     el.title = t(el.getAttribute('data-i18n-title'));
   });
   // 重新算以更新動態內容
-  calcMortgage(); calcAsset(); calcNewHouse(); calcLoan(); calcMulti();
+  calcMortgage(); calcAsset(); calcNewHouse(); calcLoan(); calcMulti(); calcCombo();
   // 同步各組還原按鈕文字（語言切換後保持狀態）
   Object.entries(SNAP_GROUPS).forEach(([key, group]) => {
     const btn = document.getElementById(group.restoreBtn);
@@ -1514,7 +1604,7 @@ function setUnit(nf, recalc = true) {
   });
   unitFactor = nf;
   updateUnitLabels();
-  if (recalc) { calcMortgage(); calcAsset(); calcNewHouse(); calcLoan(); calcMulti(); }
+  if (recalc) { calcMortgage(); calcAsset(); calcNewHouse(); calcLoan(); calcMulti(); calcCombo(); }
 }
 
 // 儲存方案時金額一律轉為「元」；載入時再換算回目前單位
@@ -1533,7 +1623,7 @@ function applyTheme() {
     Chart.defaults.borderColor = darkMode ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.06)';
   }
   // 重繪圖表與浮水印
-  if (typeof calcMortgage === 'function') { calcMortgage(); calcAsset(); calcNewHouse(); calcLoan(); }
+  if (typeof calcMortgage === 'function') { calcMortgage(); calcAsset(); calcNewHouse(); calcLoan(); calcCombo(); }
   if (watermarkOn) buildWatermark();
 }
 function toggleTheme() {
@@ -1583,10 +1673,22 @@ let mCfPhase = 'grace';
 let mCfData = null;
 function setCfPhase(p) { mCfPhase = p; renderCfSummaryM(); }
 function renderCfSummaryM() {
-  const el = document.getElementById('m_cf_summary');
-  if (!el || !mCfData) return;
-  const div = mCfData.monthlyDiv;
-  const pay = mCfPhase === 'grace' ? mCfData.gracePay : mCfData.repayPay;
+  renderCfWaterfall('m_cf_summary', {
+    div: mCfData ? mCfData.monthlyDiv : null,
+    pay: mCfData ? (mCfPhase === 'grace' ? mCfData.gracePay : mCfData.repayPay) : 0,
+    phase: mCfPhase, phaseFn: 'setCfPhase',
+    graceNote: mCfPhase === 'grace' ? (mCfData && mCfData.graceNote) : '',
+    divBreak: mCfData && mCfData.divBreak,
+    payBreak: mCfData && (mCfPhase === 'grace' ? mCfData.payBreakG : mCfData.payBreakR),
+    showTabs: true,
+  });
+}
+
+// 通用瀑布圖渲染（房貸總結、整合方案共用）
+function renderCfWaterfall(elId, o) {
+  const el = document.getElementById(elId);
+  if (!el || o.div == null) return;
+  const div = o.div, pay = o.pay, phase = o.phase || 'grace';
   const net = div - pay;
   const pos = net >= 0;
   // 方向規則：以「原始數值」正負為準 → 正數在 X 軸上方、負數才往下
@@ -1616,14 +1718,17 @@ function renderCfSummaryM() {
         ? `<div class="cfs-abar g2" style="bottom:${base}px;height:${netH}px;"></div>`
         : `<div class="cfs-abar ng" style="bottom:${base - netH}px;height:${netH}px;"></div>`)
     : `<div class="cfs-abar zero" style="bottom:${base}px;height:4px;"></div>`;
+  const tabsHtml = o.showTabs ? `
+        <div class="cfs-tabs">
+          <button class="cfs-tab ${phase==='grace'?'active':''}" onclick="${o.phaseFn}('grace')">${t('badge_grace')}</button>
+          <button class="cfs-tab ${phase==='repay'?'active':''}" onclick="${o.phaseFn}('repay')">${t('badge_repay')}</button>
+        </div>
+        ${phase==='grace' && o.graceNote ? `<div class="cfs-grace-note">🕓 ${o.graceNote}</div>` : ''}` : '';
+  const phaseTag = o.showTabs ? `（${phase==='grace'?t('badge_grace'):t('badge_repay')}）` : '';
   el.innerHTML = `
     <div class="cfs-wrap">
       <div class="cfs-left">
-        <div class="cfs-tabs">
-          <button class="cfs-tab ${mCfPhase==='grace'?'active':''}" onclick="setCfPhase('grace')">${t('badge_grace')}</button>
-          <button class="cfs-tab ${mCfPhase==='repay'?'active':''}" onclick="setCfPhase('repay')">${t('badge_repay')}</button>
-        </div>
-        ${mCfPhase==='grace' && mCfData.graceNote ? `<div class="cfs-grace-note">🕓 ${mCfData.graceNote}</div>` : ''}
+        ${tabsHtml}
         <div class="cfs-bars">
           <div class="cfs-baseline" style="bottom:${base}px;"></div>
           <div class="cfs-col">${divBar}</div>
@@ -1631,13 +1736,13 @@ function renderCfSummaryM() {
           <div class="cfs-col">${netBar}</div>
         </div>
         <div class="cfs-lbls">
-          <div class="cfs-lbl">${t('cfs_div')}<b style="color:#1e8449;">$${fmt(div)}</b><span class="cfs-break">${mCfData.divBreak || ''}</span></div>
-          <div class="cfs-lbl">${t('cfs_pay')}<b style="color:#e74c3c;">− $${fmt(pay)}</b><span class="cfs-break">${(mCfPhase==='grace'? mCfData.payBreakG : mCfData.payBreakR) || ''}</span></div>
+          <div class="cfs-lbl">${t('cfs_div')}<b style="color:#1e8449;">$${fmt(div)}</b><span class="cfs-break">${o.divBreak || ''}</span></div>
+          <div class="cfs-lbl">${t('cfs_pay')}<b style="color:#e74c3c;">− $${fmt(pay)}</b><span class="cfs-break">${o.payBreak || ''}</span></div>
           <div class="cfs-lbl">${t('cfs_net')}<b style="color:${pos?'#1e8449':'#e74c3c'};">${pos?'':'−'} $${fmt(Math.abs(net))}</b><span class="cfs-break">$${fmt(div)} − $${fmt(pay)}</span></div>
         </div>
       </div>
       <div class="cfs-card ${pos?'pos':'neg'}">
-        <div class="cfs-card-title">${t('cfs_net')}（${mCfPhase==='grace'?t('badge_grace'):t('badge_repay')}）</div>
+        <div class="cfs-card-title">${t('cfs_net')}${phaseTag}</div>
         <div class="cfs-card-value">${pos?'':'−'} $${fmt(Math.abs(net))}${t('mo_sfx')}</div>
         <div class="cfs-chips">
           <span class="cfs-chip">💰 ${t('chart_dividend')}：<b>$${fmt(div)}</b></span>
@@ -1913,6 +2018,7 @@ function switchTab(tab) {
       calcAsset(); calcNewHouse();
     }
     if (tab === 'loan' && lChart) lChart.resize();
+    if (tab === 'combo') { calcCombo(); if (cbChart) cbChart.resize(); }
   }, 50);
 }
 
@@ -2148,6 +2254,11 @@ function calcMortgage() {
   mChart = renderAnnualCashflowChart('m_cashflow_chart', mChart, yLabels, divD, intD, prinD);
   renderMortgageSens(totalLoan, horizonMonths, monthlyDiv, v('m_addl_rate') || v('m_new_rate'));
 
+  // 對「房貸＋信貸整合」分頁輸出（含四張卡加總的月付與逐年利息/本金/配息）
+  mortgageOut = { gracePay: cfGracePay, repayPay: cfRepayPay, div: monthlyDiv,
+                  intD: intD.slice(), prinD: prinD.slice(), divD: divD.slice(), years: chartYears };
+  if (typeof calcCombo === 'function') calcCombo();
+
   // 每月現金流總結（瀑布圖 + 大字卡）＋ 各項來源文字說明
   const join = arr => arr.length ? arr.join(' ＋ ') : '—';
   const tag = c => `<span class="cfs-code">${c}</span>`;
@@ -2324,6 +2435,7 @@ function calcLoan() {
   let bal = P;
   let curDiv = monthlyDiv;
   let curFund = invest;
+  const lYrInt = [], lYrPrin = [];   // 供整合分頁的逐年利息/本金
   for (let i = 1; i <= months; i++) {
     const isGrace = i <= grace;
     const interest = bal * mr;
@@ -2331,6 +2443,7 @@ function calcLoan() {
     if (isGrace) { payment = gracePayment; principal = 0; }
     else { payment = repayPayment; principal = Math.min(payment - interest, bal); }
     bal = Math.max(0, bal - principal);
+    { const y = Math.floor((i - 1) / 12); lYrInt[y] = (lYrInt[y] || 0) + interest; lYrPrin[y] = (lYrPrin[y] || 0) + principal; }
 
     // Refi events
     if (i === refiMo) {
@@ -2372,6 +2485,13 @@ function calcLoan() {
   });
   lChart = renderCashflowChart('l_cashflow_chart', lChart, yLabels, payD, divD);
   renderLoanSens(P, months, v('l_rate'), monthlyDiv);
+
+  // 對「房貸＋信貸整合」分頁輸出
+  loanOut = { pay: repayPayment, gracePay: gracePayment, div: monthlyDiv,
+              intD: yLabels.map((_, i) => Math.round(lYrInt[i] || 0)),
+              prinD: yLabels.map((_, i) => Math.round(lYrPrin[i] || 0)),
+              years: totalYears };
+  if (typeof calcCombo === 'function') calcCombo();
 }
 
 // 範例預設值
@@ -3947,6 +4067,79 @@ function toggleCollapse(bodyId, iconId) {
   icon.textContent = isOpen ? t('collapse') : t('expand');
 }
 
+// ─── 房貸＋信貸整合方案（直接整合 房貸方案 + 信貸方案 兩分頁的結果）──────────
+let cbCfPhase = 'grace';
+let cbChart = null;
+let mortgageOut = null, loanOut = null;
+function setCbCfPhase(p) { cbCfPhase = p; calcCombo(); }
+
+function calcCombo() {
+  if (!document.getElementById('panel-combo')) return;
+  const mo = mortgageOut || { gracePay: 0, repayPay: 0, div: 0, intD: [], prinD: [], years: 0 };
+  const lo = loanOut     || { pay: 0, gracePay: 0, div: 0, intD: [], prinD: [], years: 0 };
+
+  // 月付：房貸（四張卡加總，寬限/還本）＋ 信貸月付
+  const mGracePay = mo.gracePay, mRepayPay = mo.repayPay, lPay = lo.pay;
+  const gracePay = mGracePay + lPay;
+  const repayPay = mRepayPay + lPay;
+  // 配息：房貸配息 ＋ 信貸配息
+  const divM = mo.div, divL = lo.div, divTot = divM + divL;
+
+  const crRow = (label, value, cls='') =>
+    `<div class="cr-row"><span class="cr-label">${label}</span><span class="cr-value ${cls}">${value}</span></div>`;
+  const R = id => document.getElementById(id);
+  if (R('cb_m_results')) R('cb_m_results').innerHTML =
+    crRow(t('cb_m_grace_pay'), '$' + fmt(mGracePay)) +
+    crRow(t('cb_m_repay_pay'), '$' + fmt(mRepayPay)) +
+    crRow(t('cb_month_div'), '$' + fmt(divM) + t('mo_sfx'), 'pos');
+  if (R('cb_l_results')) R('cb_l_results').innerHTML =
+    crRow(t('cb_l_pay'), '$' + fmt(lPay)) +
+    crRow(t('cb_month_div'), '$' + fmt(divL) + t('mo_sfx'), 'pos');
+
+  // 總結 bar
+  const netGrace = divTot - gracePay, netRepay = divTot - repayPay;
+  R('cb_summary') && (R('cb_summary').innerHTML = `
+    <div class="summary-bar-item"><div class="sb-label">🏠 ${t('cb_m_repay_pay')}</div><div class="sb-value" style="color:var(--red);">$${fmt(mRepayPay)}${t('mo_sfx')}</div></div>
+    <div class="summary-bar-item"><div class="sb-label">💳 ${t('cb_l_pay')}</div><div class="sb-value" style="color:var(--red);">$${fmt(lPay)}${t('mo_sfx')}</div></div>
+    <div class="summary-bar-item"><div class="sb-label">💸 ${t('cb_total_pay')}</div><div class="sb-value" style="color:var(--red);">$${fmt(repayPay)}${t('mo_sfx')}</div></div>
+    <div class="summary-bar-item pos"><div class="sb-label">💰 ${t('cb_month_div')}</div><div class="sb-value">$${fmt(divTot)}${t('mo_sfx')}</div></div>
+    <div class="summary-bar-item ${netGrace>=0?'pos':'neg'}"><div class="sb-label">📊 ${t('cb_net_grace')}</div><div class="sb-value">${netGrace>=0?'+ ':'− '}$${fmt(Math.abs(netGrace))}${t('mo_sfx')}</div></div>
+    <div class="summary-bar-item ${netRepay>=0?'pos':'neg'}"><div class="sb-label">📊 ${t('cb_net_repay')}</div><div class="sb-value">${netRepay>=0?'+ ':'− '}$${fmt(Math.abs(netRepay))}${t('mo_sfx')}</div></div>
+  `);
+
+  // 現金流總結（瀑布圖，寬限/還本切換）
+  const payBreakG = [mGracePay>0?`🏠 ${t('cb_m_title')} $${fmt(mGracePay)}`:'', lPay>0?`💳 ${t('cb_l_title')} $${fmt(lPay)}`:''].filter(Boolean).join(' ＋ ');
+  const payBreakR = [mRepayPay>0?`🏠 ${t('cb_m_title')} $${fmt(mRepayPay)}`:'', lPay>0?`💳 ${t('cb_l_title')} $${fmt(lPay)}`:''].filter(Boolean).join(' ＋ ');
+  const divBreak  = [divM>0?`🏠 ${t('cb_m_title')} $${fmt(divM)}`:'', divL>0?`💳 ${t('cb_l_title')} $${fmt(divL)}`:''].filter(Boolean).join(' ＋ ');
+  renderCfWaterfall('cb_cf_summary', {
+    div: divTot, pay: cbCfPhase === 'grace' ? gracePay : repayPay,
+    phase: cbCfPhase, phaseFn: 'setCbCfPhase', showTabs: true,
+    divBreak, payBreak: cbCfPhase === 'grace' ? payBreakG : payBreakR,
+  });
+
+  // 每年現金流走勢：兩分頁逐年利息/本金/配息加總
+  const yrs = Math.max(1, mo.years || 0, lo.years || 0);
+  const labels = Array.from({length: yrs}, (_, i) => `${i+1}`);
+  const intD  = labels.map((_, i) => (mo.intD[i]  || 0) + (lo.intD[i]  || 0));
+  const prinD = labels.map((_, i) => (mo.prinD[i] || 0) + (lo.prinD[i] || 0));
+  const divD  = labels.map(() => Math.round(divTot * 12));
+  cbChart = renderAnnualCashflowChart('cb_cashflow_chart', cbChart, labels, divD, intD, prinD);
+
+  // 攤還明細（逐年）：房貸利息+本金、信貸利息+本金、配息、淨
+  let rows = '';
+  for (let i = 0; i < yrs; i++) {
+    const mPay = (mo.intD[i]||0) + (mo.prinD[i]||0);
+    const lPayY = (lo.intD[i]||0) + (lo.prinD[i]||0);
+    const tot = mPay + lPayY, divY = divTot * 12, netCF = divY - tot;
+    rows += `<tr class="${i%5===0?'milestone':''}">
+      <td>${i+1}</td><td>$${fmt(mPay)}</td><td>$${fmt(lPayY)}</td><td>$${fmt(tot)}</td>
+      <td>${divY>0?'$'+fmt(divY):'−'}</td>
+      <td style="color:${netCF>=0?'var(--green)':'var(--red)'};font-weight:700;">${fmtMoney(netCF)}</td>
+    </tr>`;
+  }
+  R('cb_amort_body') && (R('cb_amort_body').innerHTML = rows);
+}
+
 // Init
 // 預設收合的卡片：同步套用收合外觀（標題列不留分隔線/空白）
 Object.keys(collapsedCards).forEach(bodyId => {
@@ -3958,6 +4151,7 @@ calcMortgage();
 calcAsset();
 calcNewHouse();
 calcLoan();
+calcCombo();
 loadBrandFromStorage();   // calls applyBrand() → updateDisclaimers()
 loadPlansFromStorage();
 initTooltips();
