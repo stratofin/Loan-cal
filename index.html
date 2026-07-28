@@ -541,6 +541,13 @@
   .header .font-zoom .fz-label { font-size: 0.85rem; }
   .header .font-zoom button { font-size: 0.6rem; }
 
+  /* 浮水印設定下拉：靠右對齊、限制寬度不超出畫面 */
+  #wm-dropdown {
+    right: 0 !important; left: auto !important;
+    width: 230px; max-width: calc(100vw - 20px); box-sizing: border-box;
+  }
+  #wm-dropdown .modal-input { max-width: 100%; box-sizing: border-box; }
+
   /* Modal */
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.48);
@@ -783,7 +790,17 @@
     <option value="1">單位：元</option>
   </select>
   <button class="btn-header-icon" onclick="scrollToDisclaimer()" title="免責聲明">⚠️</button>
-  <button class="btn-header-icon" id="btn_wm" onclick="toggleWatermark()" title="浮水印 開/關">💧</button>
+  <div class="export-wrap">
+    <button class="btn-header-icon" id="btn_wm" onclick="toggleWmMenu(event)" title="浮水印設定">💧</button>
+    <div id="wm-dropdown" class="export-dropdown" style="min-width:230px;padding:10px;" onclick="event.stopPropagation()">
+      <div style="font-size:0.75rem;font-weight:700;color:var(--text);margin-bottom:5px;" data-i18n="wm_menu_title">浮水印文字</div>
+      <input type="text" id="wm-text-input" class="modal-input" style="width:100%;font-size:0.82rem;" oninput="onWmTextInput()" placeholder="本數據僅供參考">
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button class="btn-primary" style="flex:1;padding:5px;" onclick="wmApply(true)" data-i18n="wm_show">顯示浮水印</button>
+        <button class="btn-secondary" style="flex:1;padding:5px;" onclick="wmApply(false)" data-i18n="wm_hide">關閉</button>
+      </div>
+    </div>
+  </div>
   <button class="btn-header-icon" onclick="openPlans()" title="儲存/載入方案">💾</button>
   <button class="btn-header-icon" onclick="openSettings()" title="品牌設定">⚙️</button>
   <div class="export-wrap">
@@ -1386,7 +1403,7 @@ const i18n = {
     cfs_grace_years:'寬限期', cfs_take_min:'取較小',
     cfs_note:'※ 圖表的「扣除月付金」＝「原有房貸資料、增額貸款資料、資產借出再次活化資料、預計新購屋資料」四項中的各項月付金加總；若該標題內容未填任何資料，視為 0。',
     cfs_div:'每月配息收益', cfs_pay:'扣除月付金', cfs_net:'每月淨現金流',
-    wm_text:'本數據僅供參考',
+    wm_text:'本數據僅供參考', wm_menu_title:'浮水印文字', wm_show:'顯示浮水印', wm_hide:'關閉',
     r_add_loan:'可增貸金額', r_total_loan:'總貸款金額', r_invest_amt:'投入基金金額',
     r_monthly_div:'每月基金配息', r_grace_pay:'寬限期月付（利息）', r_repay_pay:'還本期月付（本利）',
     r_monthly_pay:'月付金（還本期）', r_net_monthly:'配息後淨支出',
@@ -1487,7 +1504,7 @@ const i18n = {
     cfs_grace_years:'Grace', cfs_take_min:'take min',
     cfs_note:'※ "Less Payment" in the chart = the sum of monthly payments from the four sections (Original Mortgage, Additional Loan, Asset Reactivation, New Home Purchase); sections left blank count as 0.',
     cfs_div:'Monthly Dividend', cfs_pay:'Less Payment', cfs_net:'Net Monthly Cash Flow',
-    wm_text:'For Reference Only',
+    wm_text:'For Reference Only', wm_menu_title:'Watermark Text', wm_show:'Show', wm_hide:'Hide',
     r_add_loan:'Additional Loan', r_total_loan:'Total Loan', r_invest_amt:'Fund Investment',
     r_monthly_div:'Monthly Dividend', r_grace_pay:'Grace Payment (Int.)', r_repay_pay:'Repayment (P+I)',
     r_monthly_pay:'Monthly Payment', r_net_monthly:'Net Monthly Cost',
@@ -1678,11 +1695,18 @@ function scrollToDisclaimer() {
 
 // ─── 浮水印（可開關，狀態記憶） ──────────────────────────────────────────
 let watermarkOn = false;
+// 自訂浮水印文字（空 = 用預設 wm_text）
+let wmCustom = '';
+try { wmCustom = localStorage.getItem('rc_wm_text') || ''; } catch(e) {}
+
+function wmText() {
+  const brand = (typeof brandSettings !== 'undefined' && brandSettings.name) ? brandSettings.name + '｜' : '';
+  return brand + (wmCustom.trim() || t('wm_text'));
+}
 function buildWatermark() {
   const layer = document.getElementById('watermark-layer');
   if (!layer) return;
-  const brand = (typeof brandSettings !== 'undefined' && brandSettings.name) ? brandSettings.name + '｜' : '';
-  const txt = brand + t('wm_text');
+  const txt = wmText();
   let html = '';
   for (let r = 0; r < 9; r++)
     for (let c = 0; c < 4; c++)
@@ -1696,6 +1720,25 @@ function toggleWatermark(force) {
   const btn = document.getElementById('btn_wm');
   if (btn) btn.classList.toggle('wm-active', watermarkOn);
   try { localStorage.setItem('rc_watermark', watermarkOn ? '1' : '0'); } catch(e) {}
+}
+// 💧 選單：設定浮水印文字
+function toggleWmMenu(e) {
+  e.stopPropagation();
+  const dd = document.getElementById('wm-dropdown');
+  const input = document.getElementById('wm-text-input');
+  if (input) { input.value = wmCustom; input.placeholder = t('wm_text'); }
+  dd.classList.toggle('open');
+  document.getElementById('export-dropdown')?.classList.remove('open');
+  document.getElementById('clear-dropdown')?.classList.remove('open');
+}
+function onWmTextInput() {
+  wmCustom = document.getElementById('wm-text-input').value;
+  try { localStorage.setItem('rc_wm_text', wmCustom); } catch(e) {}
+  if (watermarkOn) buildWatermark();   // 即時更新
+}
+function wmApply(show) {
+  toggleWatermark(show);
+  document.getElementById('wm-dropdown')?.classList.remove('open');
 }
 
 // ─── 每月現金流總結（瀑布圖 + 大字卡，寬限期/還本期切換） ────────────────
@@ -3766,6 +3809,7 @@ function exportExcelFromMenu() {
 document.addEventListener('click', () => {
   document.getElementById('export-dropdown')?.classList.remove('open');
   document.getElementById('clear-dropdown')?.classList.remove('open');
+  document.getElementById('wm-dropdown')?.classList.remove('open');
 });
 document.addEventListener('touchstart', e => {
   if (!e.target.closest('.export-wrap')) {
