@@ -12,6 +12,62 @@
     --text: #1e2d3d; --muted: #6b7e92;
     --shadow: 0 1px 6px rgba(26,110,181,0.10);
   }
+  /* ── 岩石．河流（大地色）主題 ──────────────────────────
+     板岩藍 #79889B ／ 駝棕 #BA8C50 ／ 米砂底 #F4EFE6            */
+  body.earth {
+    --primary: #79889B; --primary-light: #E8E2D5; --primary-dark: #5A6B80;
+    --accent: #BA8C50; --green: #7C9070; --red: #C0705C;
+    --bg: #F4EFE6; --card: #FBF8F2; --border: #DFD6C6;
+    --text: #3B3A35; --muted: #8A8578;
+    --shadow: 0 1px 6px rgba(90,107,128,0.12);
+  }
+  body.earth .header {
+    background: linear-gradient(135deg, #5A6B80, #79889B 55%, #9AA6B4);
+  }
+  body.earth .tabs { background: #4E5D70; }
+  body.earth .tab.active { border-bottom-color: var(--accent); }
+  body.earth input[type=number],
+  body.earth .multi-input,
+  body.earth .modal-input,
+  body.earth .modal-textarea,
+  body.earth .cmp-select { background: #FDFBF7; border-color: var(--border); color: var(--text); }
+  body.earth .result-item { background: #EFEADF; border-color: #DFD6C6; }
+  body.earth .summary-block { background: linear-gradient(135deg,#F2EDE3,#E8E2D5); border-color: #DFD6C6; }
+  body.earth .cashflow-box.pos { background: #EAEFE6; border-color: #A9BCA0; }
+  body.earth .cashflow-box.neg { background: #F7E9E4; border-color: #DDA894; }
+  body.earth .cfs-card.pos { background: linear-gradient(135deg,#EDF1E9,#E3EBDD); border-color: #A9BCA0; }
+  body.earth .cfs-card.neg { background: linear-gradient(135deg,#F9ECE7,#F3DED6); border-color: #DDA894; }
+  body.earth .cfs-abar.g1 { background: #A9BCA0; border-color: #7C9070; }
+  body.earth .cfs-abar.g2 { background: #7C9070; border-color: #63755A; }
+  body.earth .cfs-abar.rd { background: #D9A88F; border-color: #C0705C; }
+  body.earth .cfs-abar.ng { background: #C0705C; border-color: #A15945; }
+  body.earth .cfs-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  body.earth tbody tr:nth-child(even) { background: #F6F2EA; }
+  body.earth tbody tr:hover { background: #EFEADF; }
+  body.earth .milestone { background: #F5EBDA !important; }
+  body.earth .detail-table th { background: #E8E2D5; color: var(--primary-dark); }
+  body.earth .detail-table tr:last-child td { background: #F2EDE3; }
+  body.earth .multi-block-header { background: #E8E2D5; }
+  body.earth .multi-row { background: #F6F2EA; border-color: #E4DCCD; }
+  body.earth .multi-row:hover { background: #EFEADF; }
+  body.earth .strategy-phase.phase-1 { background: #E8E2D5; border-left-color: var(--primary); }
+  body.earth .strategy-phase.phase-2 { background: #EAEFE6; border-left-color: var(--green); }
+  body.earth .strategy-phase.phase-3 { background: #F5EBDA; border-left-color: var(--accent); }
+  body.earth .scenario-card.base { background: #E8E2D5; border-color: #B6C0CB; }
+  body.earth .scenario-card.good { background: #EAEFE6; border-color: #A9BCA0; }
+  body.earth .scenario-card.bad  { background: #F7E9E4; border-color: #DDA894; }
+  body.earth .disclaimer-bar { background: #F7F0E1; border-color: #E4D3AE; border-left-color: var(--accent); }
+  body.earth .bench-box { background: linear-gradient(135deg,#E8E2D5,#F2EDE3); }
+  body.earth .code-badge { background: #E8E2D5; color: var(--primary-dark); }
+  body.earth .card-code { background: var(--primary); }
+  body.earth .btn-mode.interest { background: #F5EBDA; color: #9A7434; border-color: #D9BE8C; }
+  body.earth .btn-mode.amort { background: #EAEFE6; color: #5E7253; border-color: #A9BCA0; }
+  body.earth .btn-minus { background: #E4DCCD; color: var(--muted); }
+  body.earth .btn-del { background: #F3DED6; }
+  body.earth #watermark-layer .wm { color: rgba(59,58,53,0.08); }
+  body.earth .cfs-baseline { border-top-color: #B3AB9B; }
+  body.earth .subgroup-label { border-bottom-color: #E4DCCD; }
+
   /* ── 深色模式 ────────────────────────────────────────── */
   body.dark {
     --primary: #4a9eff; --primary-light: #1c2b3d; --primary-dark: #2b7fd4;
@@ -767,7 +823,7 @@
   <div class="header-icon" id="brand-icon-area">🏠</div>
   <div style="flex:1;min-width:max-content;">
     <h1 id="header-title" data-i18n="app_title">房貸 · 信貸 試算工具</h1>
-    <p data-i18n="app_subtitle">整合配息基金策略，輕鬆規劃您的財務計畫</p>
+    <p data-i18n="app_subtitle">整合現金流財商策略，輕鬆規劃您的財務計畫</p>
   </div>
   <div class="export-wrap">
     <button class="btn-header-icon btn-clear-menu" onclick="toggleClearMenu(event)" title="清除資料"><span data-i18n="clr_btn">🧹 清除</span> ▾</button>
@@ -1343,7 +1399,7 @@
 let lang = 'zh';
 const i18n = {
   zh: {
-    app_title:'房貸 · 信貸 試算工具', app_subtitle:'整合配息基金策略，輕鬆規劃您的財務計畫',
+    app_title:'房貸 · 信貸 試算工具', app_subtitle:'整合現金流財商策略，輕鬆規劃您的財務計畫',
     tab_mortgage:'🏠 房貸方案', tab_loan:'💳 信貸方案', tab_multi:'🧪 多重貸款配息', tab_combo:'🧭 房貸＋信貸方案',
     clr_btn:'🧹 清除', clr_m:'🏠 清除 房貸方案', clr_l:'💳 清除 信貸方案', clr_multi:'🧪 清除 多重貸款配息', clr_combo:'🧭 清除 房貸＋信貸兩頁', clr_all:'🧨 全部數據清除歸零',
     cb_intro:'💡 一頁整合「房貸 ＋ 信貸 ＋ 配息投資」，快速看出每月總繳款、總配息與淨現金流。金額單位跟隨頂端「單位」設定。',
@@ -1444,7 +1500,7 @@ const i18n = {
     cmp_refi_cash:'借新還舊現金', cmp_refi_div:'借新還舊後月配息', cmp_total_paid:'全期總繳款',
   },
   en: {
-    app_title:'Mortgage · Loan Calculator', app_subtitle:'Integrated dividend fund strategy for financial planning',
+    app_title:'Mortgage · Loan Calculator', app_subtitle:'Integrated cash-flow strategy for smarter financial planning',
     tab_mortgage:'🏠 Mortgage', tab_loan:'💳 Personal Loan', tab_multi:'🧪 Multi-Loan', tab_combo:'🧭 Mortgage + Loan',
     clr_btn:'🧹 Clear', clr_m:'🏠 Clear Mortgage', clr_l:'💳 Clear Loan', clr_multi:'🧪 Clear Multi-Loan', clr_combo:'🧭 Clear Mortgage+Loan', clr_all:'🧨 Reset ALL data',
     cb_intro:'💡 One page combining Mortgage + Personal Loan + Dividend investing — see total monthly payment, dividends and net cash flow at a glance. Amount unit follows the top selector.',
@@ -1579,6 +1635,9 @@ function setLang(l) {
   if (watermarkOn) buildWatermark();
   // 指標利率盒跟隨語言
   if (typeof renderBenchmark === 'function') renderBenchmark();
+  // 主題按鈕提示文字跟隨語言
+  const thBtn = document.getElementById('btn_theme');
+  if (thBtn && typeof THEME_META !== 'undefined') thBtn.title = lang === 'zh' ? THEME_META[theme].zh : THEME_META[theme].en;
   // 語言切換後保持品牌名稱
   if (typeof brandSettings !== 'undefined') applyBrand();
   // 更新 tooltip 文字
@@ -1658,24 +1717,38 @@ function setUnit(nf, recalc = true) {
 function toYuanStr(s)   { if (s == null || String(s).trim() === '') return ''; const n = parseFloat(s); return isNaN(n) ? '' : String(n * unitFactor); }
 function fromYuanStr(s) { if (s == null || String(s).trim() === '') return ''; const n = parseFloat(s); return isNaN(n) ? '' : (unitFactor === 1 ? String(n) : String(+(n / unitFactor).toFixed(4))); }
 
-// ─── 深色 / 淺色主題 ──────────────────────────────────────────────────────
-let darkMode = false;
+// ─── 主題：淺色 → 岩石．河流（大地色）→ 深色 ─────────────────────────────
+const THEMES = ['light', 'earth', 'dark'];
+const THEME_META = {
+  light: { icon: '🌙', zh: '目前：淺色（點擊切換 岩石．河流）', en: 'Light (tap for Stone & River)' },
+  earth: { icon: '🪨', zh: '目前：岩石．河流（點擊切換 深色）', en: 'Stone & River (tap for Dark)' },
+  dark:  { icon: '☀️', zh: '目前：深色（點擊切換 淺色）', en: 'Dark (tap for Light)' },
+};
+let theme = 'light';
+let darkMode = false;   // 相容既有判斷（圖表配色等）
 function applyTheme() {
-  document.body.classList.toggle('dark', darkMode);
+  darkMode = theme === 'dark';
+  document.body.classList.toggle('dark', theme === 'dark');
+  document.body.classList.toggle('earth', theme === 'earth');
   const btn = document.getElementById('btn_theme');
-  if (btn) { btn.textContent = darkMode ? '☀️' : '🌙'; btn.title = darkMode ? '淺色模式' : '深色模式'; }
+  if (btn) {
+    const m = THEME_META[theme];
+    btn.textContent = m.icon;
+    btn.title = lang === 'zh' ? m.zh : m.en;
+  }
   // Chart.js 文字/格線顏色跟著主題
   if (typeof Chart !== 'undefined') {
-    Chart.defaults.color = darkMode ? '#93a4b5' : '#6b7e92';
-    Chart.defaults.borderColor = darkMode ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.06)';
+    Chart.defaults.color = theme === 'dark' ? '#93a4b5' : (theme === 'earth' ? '#8A8578' : '#6b7e92');
+    Chart.defaults.borderColor = theme === 'dark' ? 'rgba(255,255,255,0.09)'
+      : (theme === 'earth' ? 'rgba(59,58,53,0.08)' : 'rgba(0,0,0,0.06)');
   }
   // 重繪圖表與浮水印
   if (typeof calcMortgage === 'function') { calcMortgage(); calcAsset(); calcNewHouse(); calcLoan(); calcCombo(); }
   if (watermarkOn) buildWatermark();
 }
 function toggleTheme() {
-  darkMode = !darkMode;
-  try { localStorage.setItem('rc_theme', darkMode ? 'dark' : 'light'); } catch(e) {}
+  theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  try { localStorage.setItem('rc_theme', theme); } catch(e) {}
   applyTheme();
 }
 
@@ -4266,8 +4339,9 @@ try { if (localStorage.getItem('rc_watermark') === '1') toggleWatermark(true); }
 // 主題：讀取上次設定，未設定則跟隨系統
 try {
   const saved = localStorage.getItem('rc_theme');
-  darkMode = saved ? saved === 'dark'
-    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if (saved && THEMES.includes(saved)) theme = saved;
+  else if (saved === 'light' || saved === 'dark') theme = saved;   // 舊格式相容
+  else theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
 } catch(e) {}
 applyTheme();
 </script>
