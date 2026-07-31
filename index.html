@@ -239,10 +239,25 @@
 
   /* 卡片內子分組標題 */
   .subgroup-label {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
     font-size: 0.72rem; font-weight: 800; color: var(--primary);
     margin: 8px 0 5px; padding-bottom: 3px;
     border-bottom: 1px dashed var(--primary-light);
   }
+  /* 明細格子區塊標題列 */
+  .cfs-cells-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--border);
+  }
+  .cfs-cells-title { font-size: 0.78rem; font-weight: 800; color: var(--primary); }
+
+  /* 子分組收合小鈕 */
+  .btn-sub {
+    background: none; border: 1px solid var(--border); color: var(--primary);
+    border-radius: 5px; padding: 1px 7px; font-size: 0.66rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap; transition: all 0.15s;
+  }
+  .btn-sub:hover { background: var(--primary-light); }
   body.dark .subgroup-label { border-bottom-color: #2c3947; }
 
   /* 房貸指標利率盒 */
@@ -891,14 +906,17 @@
           <div class="action-btns">
             <button class="btn-clear-sm" onclick="clearGroup('m_orig')" data-i18n="btn_clear_fields">🗑 清除</button>
             <button class="btn-restore-sm" id="btn_m_orig_restore" onclick="restoreGroup('m_orig')" data-i18n="btn_restore_snap" disabled>↩ 還原</button>
+            <button class="btn-collapse" id="btn_m_orig_card" onclick="toggleCard('m_orig_body','btn_m_orig_card')">▲ 收合</button>
           </div>
         </div>
+        <div id="m_orig_body">
         <div class="field"><label data-i18n="m_loan_amt">原本貸款金額</label><div class="input-wrap"><input min="0" type="number" class="money" id="m_loan" value="16000000" oninput="autoFillInvest();calcMortgage()"><span class="unit" data-i18n="unit_twd">元</span></div></div>
         <div class="field"><label data-i18n="m_loan_years">貸款年限</label><div class="input-wrap"><input min="0" type="number" id="m_years" value="30" oninput="calcMortgage()"><span class="unit" data-i18n="unit_yr">年</span></div></div>
         <div class="field"><label data-i18n="m_grace">寬限期</label><div class="input-wrap"><input min="0" type="number" id="m_grace" value="3" oninput="calcMortgage()"><span class="unit" data-i18n="unit_yr">年</span></div></div>
         <div class="field"><label data-i18n="m_grace_rate">寬限期利率</label><div class="input-wrap"><input min="0" type="number" id="m_grace_rate" value="1.9" step="0.01" oninput="calcMortgage()"><span class="unit">%</span></div></div>
         <div class="field"><label data-i18n="m_rate">寬限後年利率</label><div class="input-wrap"><input min="0" type="number" id="m_rate" value="1.9" step="0.01" oninput="calcMortgage()"><span class="unit">%</span></div></div>
         <div class="field"><label data-i18n="m_manual_pay">目前本利攤月付款</label><div class="input-wrap"><input min="0" type="number" class="money" id="m_manual_pay" placeholder="選填，留空自動試算" oninput="calcMortgage()"><span class="unit" data-i18n="unit_twd">元</span></div></div>
+        </div>
         <div class="card-results" id="m_orig_results"></div>
       </div>
 
@@ -915,23 +933,31 @@
         <div id="m_addl_body">
           <div class="field"><label data-i18n="m_value">銀行房屋估價</label><div class="input-wrap"><input min="0" type="number" class="money" id="m_value" value="38000000" oninput="autoFillInvest();calcMortgage()"><span class="unit" data-i18n="unit_twd">元</span></div></div>
 
-          <div class="subgroup-label" data-i18n="grp_new">① 新貸款</div>
+          <div class="subgroup-label"><span data-i18n="grp_new">① 新貸款</span><button class="btn-sub" id="btn_grp_new" onclick="toggleSub('grp_new_body','btn_grp_new')">▲ <span data-i18n="sub_collapse">收合</span></button></div>
+          <div id="grp_new_body">
           <div class="field"><label data-i18n="m_ltv">可貸成數</label><div class="input-wrap"><input min="0" type="number" id="m_ltv" value="80" step="1" oninput="autoFillInvest();calcMortgage()"><span class="unit">%</span></div></div>
           <div class="field"><label data-i18n="m_new_rate">新貸款利率</label><div class="input-wrap"><input min="0" type="number" id="m_new_rate" value="2.07" step="0.01" oninput="calcMortgage()"><span class="unit">%</span></div></div>
           <div class="field"><label data-i18n="m_new_years">新貸款年限</label><div class="input-wrap"><input min="0" type="number" id="m_new_years" value="20" oninput="calcMortgage()"><span class="unit" data-i18n="unit_yr">年</span></div></div>
+          </div>
 
-          <div class="subgroup-label" data-i18n="grp_repay">② 清償原有貸款</div>
+          <div class="subgroup-label"><span data-i18n="grp_repay">② 清償原有貸款</span><button class="btn-sub" id="btn_grp_repay" onclick="toggleSub('grp_repay_body','btn_grp_repay')">▲ <span data-i18n="sub_collapse">收合</span></button></div>
+          <div id="grp_repay_body">
           <div class="field"><label data-i18n="m_repay_other">清償原有貸款</label><div class="input-wrap"><input min="0" type="number" class="money" id="m_repay_other" value="0" oninput="autoFillInvest();calcMortgage()"><span class="unit" data-i18n="unit_twd">元</span></div></div>
           <div class="field"><label data-i18n="m_repay_rate">清償貸款利率</label><div class="input-wrap"><input min="0" type="number" id="m_repay_rate" value="1.9" step="0.01" oninput="calcMortgage()"><span class="unit">%</span></div></div>
           <div class="field"><label data-i18n="m_repay_years">清償貸款年限</label><div class="input-wrap"><input min="0" type="number" id="m_repay_years" value="20" oninput="calcMortgage()"><span class="unit" data-i18n="unit_yr">年</span></div></div>
+          </div>
 
-          <div class="subgroup-label" data-i18n="grp_addl">③ 增貸</div>
+          <div class="subgroup-label"><span data-i18n="grp_addl">③ 增貸</span><button class="btn-sub" id="btn_grp_addl" onclick="toggleSub('grp_addl_body','btn_grp_addl')">▲ <span data-i18n="sub_collapse">收合</span></button></div>
+          <div id="grp_addl_body">
           <div class="field"><label data-i18n="m_addl_amt_lbl">增貸金額</label><div class="input-wrap"><input min="0" type="number" class="money" id="m_addl_amt" placeholder="選填，留空自動試算" oninput="autoFillInvest();calcMortgage()"><span class="unit" data-i18n="unit_twd">元</span></div></div>
           <div class="field"><label data-i18n="m_addl_rate">增貸利率</label><div class="input-wrap"><input min="0" type="number" id="m_addl_rate" value="2.07" step="0.01" oninput="calcMortgage()"><span class="unit">%</span></div></div>
           <div class="field"><label data-i18n="m_addl_years">增貸利率年限</label><div class="input-wrap"><input min="0" type="number" id="m_addl_years" value="20" oninput="calcMortgage()"><span class="unit" data-i18n="unit_yr">年</span></div></div>
+          </div>
 
-          <div class="subgroup-label" data-i18n="grp_other">④ 其他</div>
+          <div class="subgroup-label"><span data-i18n="grp_other">④ 其他</span><button class="btn-sub" id="btn_grp_other" onclick="toggleSub('grp_other_body','btn_grp_other')">▲ <span data-i18n="sub_collapse">收合</span></button></div>
+          <div id="grp_other_body">
           <div class="field"><label data-i18n="m_reserve">預留預備金</label><div class="input-wrap"><input min="0" type="number" class="money" id="m_reserve" value="0" oninput="autoFillInvest();calcMortgage()"><span class="unit" data-i18n="unit_twd">元</span></div></div>
+          </div>
         </div>
         <div class="card-results" id="m_addl_results"></div>
       </div>
@@ -945,6 +971,7 @@
             <button class="btn-pm btn-plus"  onclick="addInvestRow()"    data-i18n-title="tip_add"    title="新增一筆">＋</button>
             <button class="btn-clear-sm" onclick="clearGroup('m_invest')" data-i18n="btn_clear_fields">🗑 清除</button>
             <button class="btn-restore-sm" id="btn_m_inv_restore" onclick="restoreGroup('m_invest')" data-i18n="btn_restore_snap" disabled>↩ 還原</button>
+            <button class="btn-collapse" id="btn_m_inv_card" onclick="toggleCard('m_invest_rows','btn_m_inv_card')">▲ 收合</button>
           </div>
         </div>
         <div id="m_invest_rows">
@@ -1422,6 +1449,7 @@ const i18n = {
     m_repay_rate:'清償貸款利率', m_addl_rate:'增貸利率', m_addl_amt_lbl:'增貸金額',
     m_repay_years:'清償貸款年限', m_addl_years:'增貸利率年限',
     grp_new:'① 新貸款', grp_repay:'② 清償原有貸款', grp_addl:'③ 增貸', grp_other:'④ 其他',
+    sub_collapse:'收合', sub_expand:'展開',
     r_mortgage_pay_tip:'清償原貸款月付 ＋ 增貸貸款月付（利息）',
     asset_title:'🔄 資產借出再次活化資料', asset_amt:'資產借出金額', asset_rate:'資產借出利率',
     asset_month_int:'每月利息', asset_year_int:'每年利息', asset_cum_int:'累積利息',
@@ -1456,7 +1484,7 @@ const i18n = {
     orig_grace_pay:'原貸寬限期月付（利息）', orig_repay_pay:'原貸還本期月付（本利）',
     sum_invest:'合計投入金額', sum_monthly_div:'合計每月配息',
     cfs_title:'📊 每月現金流總結',
-    cfs_grace_years:'寬限期', cfs_take_min:'取較小',
+    cfs_grace_years:'寬限期', cfs_take_min:'取較小', cfs_cells_title:'明細數據（格子檢視）',
     cfs_note:'※ 圖表的「扣除月付金」＝「原有房貸資料、增額貸款資料、資產借出再次活化資料、預計新購屋資料」四項中的各項月付金加總；若該標題內容未填任何資料，視為 0。',
     cfs_div:'每月配息收益', cfs_pay:'扣除月付金', cfs_net:'每月淨現金流',
     wm_text:'本數據僅供參考', wm_menu_title:'浮水印文字', wm_show:'顯示浮水印', wm_hide:'關閉',
@@ -1523,6 +1551,7 @@ const i18n = {
     m_repay_rate:'Repay-Loan Rate', m_addl_rate:'Additional-Loan Rate', m_addl_amt_lbl:'Additional Loan Amount',
     m_repay_years:'Repay-Loan Term', m_addl_years:'Additional-Loan Term',
     grp_new:'① New Loan', grp_repay:'② Repay Existing', grp_addl:'③ Additional', grp_other:'④ Other',
+    sub_collapse:'Collapse', sub_expand:'Expand',
     r_mortgage_pay_tip:'Repay-loan monthly + additional-loan monthly interest',
     asset_title:'🔄 Asset Reactivation', asset_amt:'Asset Loan Amount', asset_rate:'Asset Loan Rate',
     asset_month_int:'Monthly Interest', asset_year_int:'Annual Interest', asset_cum_int:'Cumulative Interest',
@@ -1557,7 +1586,7 @@ const i18n = {
     orig_grace_pay:'Orig. Grace Pay (Int.)', orig_repay_pay:'Orig. Repayment (P+I)',
     sum_invest:'Total Invested', sum_monthly_div:'Total Monthly Div',
     cfs_title:'📊 Monthly Cash Flow Summary',
-    cfs_grace_years:'Grace', cfs_take_min:'take min',
+    cfs_grace_years:'Grace', cfs_take_min:'take min', cfs_cells_title:'Detail Breakdown (cards)',
     cfs_note:'※ "Less Payment" in the chart = the sum of monthly payments from the four sections (Original Mortgage, Additional Loan, Asset Reactivation, New Home Purchase); sections left blank count as 0.',
     cfs_div:'Monthly Dividend', cfs_pay:'Less Payment', cfs_net:'Net Monthly Cash Flow',
     wm_text:'For Reference Only', wm_menu_title:'Watermark Text', wm_show:'Show', wm_hide:'Hide',
@@ -1724,7 +1753,7 @@ const THEME_META = {
   earth: { icon: '🪨', zh: '目前：岩石．河流（點擊切換 深色）', en: 'Stone & River (tap for Dark)' },
   dark:  { icon: '☀️', zh: '目前：深色（點擊切換 淺色）', en: 'Dark (tap for Light)' },
 };
-let theme = 'light';
+let theme = 'earth';   // 預設：岩石．河流（大地色）
 let darkMode = false;   // 相容既有判斷（圖表配色等）
 function applyTheme() {
   darkMode = theme === 'dark';
@@ -1827,7 +1856,36 @@ function renderCfSummaryM() {
     divBreak: mCfData && mCfData.divBreak,
     payBreak: mCfData && (mCfPhase === 'grace' ? mCfData.payBreakG : mCfData.payBreakR),
     showTabs: true,
+    cells: mCfData ? [...(mCfData.cellsDiv || []), ...(mCfPhase === 'grace' ? (mCfData.cellsG || []) : (mCfData.cellsR || []))] : [],
+    cellsId: 'm_cf_cells', cellsBtnId: 'btn_m_cf_cells',
   });
+}
+
+// 明細格子區塊（可收合）：把來源數字用格子呈現
+const cellsCollapsed = {};
+function buildCellsBlock(o) {
+  if (!o.cells || !o.cells.length || !o.cellsId) return '';
+  const collapsed = cellsCollapsed[o.cellsId];
+  const items = o.cells.map(c => `
+    <div class="summary-bar-item ${c.kind === 'pos' ? 'pos' : ''}">
+      <div class="sb-label">${c.code ? `<span class="code-badge">${c.code}</span>` : ''}${c.label}</div>
+      <div class="sb-value" style="${c.kind === 'neg' ? 'color:var(--red);' : ''}">${c.kind === 'neg' ? '− ' : ''}$${fmt(c.value)}${t('mo_sfx')}</div>
+    </div>`).join('');
+  return `
+    <div class="cfs-cells-head">
+      <span class="cfs-cells-title">🔍 ${t('cfs_cells_title')}</span>
+      <button class="btn-sub" id="${o.cellsBtnId}" onclick="toggleCells('${o.cellsId}','${o.cellsBtnId}')">${collapsed ? '▼ ' + t('sub_expand') : '▲ ' + t('sub_collapse')}</button>
+    </div>
+    <div class="summary-bar" id="${o.cellsId}" style="${collapsed ? 'display:none;' : ''}margin-top:6px;">${items}</div>`;
+}
+function toggleCells(id, btnId) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const open = el.style.display === 'none';
+  el.style.display = open ? '' : 'none';
+  cellsCollapsed[id] = !open;
+  const btn = document.getElementById(btnId);
+  if (btn) btn.textContent = open ? '▲ ' + t('sub_collapse') : '▼ ' + t('sub_expand');
 }
 
 // 通用瀑布圖渲染（房貸總結、整合方案共用）
@@ -1895,7 +1953,7 @@ function renderCfWaterfall(elId, o) {
           <span class="cfs-chip">💸 ${t('chart_payment')}：<b>$${fmt(pay)}</b></span>
         </div>
       </div>
-    </div>`;
+    </div>` + buildCellsBlock(o);
 }
 
 // ─── 投資配息計畫：多筆投資項目 ──────────────────────────────────────────
@@ -2131,10 +2189,32 @@ function toggleCard(bodyId, btnId) {
     if (bodyId === 'm_nh_body')    calcNewHouse();
   }, 30);
 }
+// 子分組收合（① 新貸款 / ② 清償 / ③ 增貸 / ④ 其他）
+const collapsedSubs = {};
+function toggleSub(bodyId, btnId) {
+  const body = document.getElementById(bodyId);
+  if (!body) return;
+  const open = body.style.display === 'none';
+  body.style.display = open ? '' : 'none';
+  collapsedSubs[bodyId] = !open;
+  const btn = document.getElementById(btnId);
+  if (btn) btn.innerHTML = (open ? '▲ ' : '▼ ') + `<span data-i18n="${open ? 'sub_collapse' : 'sub_expand'}">${t(open ? 'sub_collapse' : 'sub_expand')}</span>`;
+}
+function refreshSubToggleBtns() {
+  [['grp_new_body','btn_grp_new'],['grp_repay_body','btn_grp_repay'],
+   ['grp_addl_body','btn_grp_addl'],['grp_other_body','btn_grp_other']].forEach(([b,id]) => {
+    const btn = document.getElementById(id);
+    if (btn) { const c = collapsedSubs[b]; btn.innerHTML = (c ? '▼ ' : '▲ ') + `<span data-i18n="${c?'sub_expand':'sub_collapse'}">${t(c?'sub_expand':'sub_collapse')}</span>`; }
+  });
+}
+
 function refreshCardToggleBtns() {
+  refreshSubToggleBtns();
   [['m_chart_body','btn_m_chart'],['m_sens_body','btn_m_sens'],
    ['l_chart_body','btn_l_chart'],['l_sens_body','btn_l_sens'],
-   ['m_asset_body','btn_m_asset_card'],['m_nh_body','btn_m_nh_card']].forEach(([b, id]) => {
+   ['m_asset_body','btn_m_asset_card'],['m_nh_body','btn_m_nh_card'],
+   ['m_orig_body','btn_m_orig_card'],['m_invest_rows','btn_m_inv_card'],
+   ['cb_chart_body','btn_cb_chart']].forEach(([b, id]) => {
     const btn = document.getElementById(id);
     if (btn) btn.textContent = collapsedCards[b] ? t('m_addl_close') : t('m_addl_open');
   });
@@ -2414,18 +2494,37 @@ function calcMortgage() {
     .filter(it => it.d > 0)
     .map((it, i) => `${investInfo.items.length > 1 ? `#${i+1} ` : tag(CODE.monthlyDiv)}${t('r_monthly_div')} $${fmt(it.d)}`));
   const payPartsG = [], payPartsR = [];
-  if (origGrace > 0) payPartsG.push(`${tag(CODE.origGrace)}${noIcon(t('m_title'))} $${fmt(origGrace)}`);
-  if (origRepay > 0) payPartsR.push(`${tag(CODE.origRepay)}${noIcon(t('m_title'))} $${fmt(origRepay)}`);
+  // 明細格子（供收合式細節區塊）：{code, label, value, kind}
+  const cellsDiv = [], cellsG = [], cellsR = [];
+  investInfo.items.filter(it => it.d > 0).forEach((it, i) => {
+    cellsDiv.push({ code: investInfo.items.length > 1 ? `C4#${i+1}` : CODE.monthlyDiv,
+                    label: t('r_monthly_div') + (investInfo.items.length > 1 ? ` #${i+1}` : ''), value: it.d, kind: 'pos' });
+  });
+  if (origGrace > 0) { payPartsG.push(`${tag(CODE.origGrace)}${noIcon(t('m_title'))} $${fmt(origGrace)}`);
+    cellsG.push({ code: CODE.origGrace, label: noIcon(t('m_title')), value: origGrace, kind: 'neg' }); }
+  if (origRepay > 0) { payPartsR.push(`${tag(CODE.origRepay)}${noIcon(t('m_title'))} $${fmt(origRepay)}`);
+    cellsR.push({ code: CODE.origRepay, label: noIcon(t('m_title')), value: origRepay, kind: 'neg' }); }
   // 增額貸款：清償月付(B13) 與 增貸月付(B14/B15) 各自獨立列出，任一有值即顯示
   if (repayTranchePay > 0) {
     payPartsG.push(`${tag(CODE.repayTranche)}${noIcon(t('m_addl_title'))}·${t('r_repay_tranche_pay')} $${fmt(repayTranchePay)}`);
     payPartsR.push(`${tag(CODE.repayTranche)}${noIcon(t('m_addl_title'))}·${t('r_repay_tranche_pay')} $${fmt(repayTranchePay)}`);
+    const c = { code: CODE.repayTranche, label: t('r_repay_tranche_pay'), value: repayTranchePay, kind: 'neg' };
+    cellsG.push(c); cellsR.push({ ...c });
   }
-  if (addlIntPay > 0) payPartsG.push(`${tag(CODE.addlInt)}${noIcon(t('m_addl_title'))}·${t('r_addl_int_pay')} $${fmt(addlIntPay)}`);
-  if (addlPiPay > 0)  payPartsR.push(`${tag(CODE.addlPi)}${noIcon(t('m_addl_title'))}·${t('r_addl_pi_pay')} $${fmt(addlPiPay)}`);
-  if (assetPayM > 0) { payPartsG.push(`${tag(CODE.assetMonthInt)}${noIcon(t('asset_title'))} $${fmt(assetPayM)}`); payPartsR.push(`${tag(CODE.assetMonthInt)}${noIcon(t('asset_title'))} $${fmt(assetPayM)}`); }
-  if (nhGracePayCF > 0) payPartsG.push(`${tag(CODE.nhGracePay)}${noIcon(t('nh_title'))} $${fmt(nhGracePayCF)}`);
-  if (nhRepayPayCF > 0) payPartsR.push(`${tag(CODE.nhRepayPay)}${noIcon(t('nh_title'))} $${fmt(nhRepayPayCF)}`);
+  if (addlIntPay > 0) { payPartsG.push(`${tag(CODE.addlInt)}${noIcon(t('m_addl_title'))}·${t('r_addl_int_pay')} $${fmt(addlIntPay)}`);
+    cellsG.push({ code: CODE.addlInt, label: t('r_addl_int_pay'), value: addlIntPay, kind: 'neg' }); }
+  if (addlPiPay > 0)  { payPartsR.push(`${tag(CODE.addlPi)}${noIcon(t('m_addl_title'))}·${t('r_addl_pi_pay')} $${fmt(addlPiPay)}`);
+    cellsR.push({ code: CODE.addlPi, label: t('r_addl_pi_pay'), value: addlPiPay, kind: 'neg' }); }
+  if (assetPayM > 0) {
+    payPartsG.push(`${tag(CODE.assetMonthInt)}${noIcon(t('asset_title'))} $${fmt(assetPayM)}`);
+    payPartsR.push(`${tag(CODE.assetMonthInt)}${noIcon(t('asset_title'))} $${fmt(assetPayM)}`);
+    const c = { code: CODE.assetMonthInt, label: noIcon(t('asset_title')), value: assetPayM, kind: 'neg' };
+    cellsG.push(c); cellsR.push({ ...c });
+  }
+  if (nhGracePayCF > 0) { payPartsG.push(`${tag(CODE.nhGracePay)}${noIcon(t('nh_title'))} $${fmt(nhGracePayCF)}`);
+    cellsG.push({ code: CODE.nhGracePay, label: noIcon(t('nh_title')), value: nhGracePayCF, kind: 'neg' }); }
+  if (nhRepayPayCF > 0) { payPartsR.push(`${tag(CODE.nhRepayPay)}${noIcon(t('nh_title'))} $${fmt(nhRepayPayCF)}`);
+    cellsR.push({ code: CODE.nhRepayPay, label: noIcon(t('nh_title')), value: nhRepayPayCF, kind: 'neg' }); }
   // 寬限期說明：列出各卡寬限期年限並取較小者
   const graceCands = [];
   if (gracYears > 0) graceCands.push({ code: 'A3', y: gracYears });
@@ -2439,7 +2538,8 @@ function calcMortgage() {
       : `${t('cfs_grace_years')} ${mn.y}${t('unit_yr')}（${mn.code}）`;
   }
   mCfData = { monthlyDiv, gracePay: cfGracePay, repayPay: cfRepayPay,
-              divBreak, payBreakG: join(payPartsG), payBreakR: join(payPartsR), graceNote };
+              divBreak, payBreakG: join(payPartsG), payBreakR: join(payPartsR), graceNote,
+              cellsDiv, cellsG, cellsR };
   renderCfSummaryM();
 }
 
@@ -4289,10 +4389,17 @@ function calcCombo() {
   const payBreakG = [mGracePay>0?`🏠 ${t('cb_m_title')} $${fmt(mGracePay)}`:'', lPay>0?`💳 ${t('cb_l_title')} $${fmt(lPay)}`:''].filter(Boolean).join(' ＋ ');
   const payBreakR = [mRepayPay>0?`🏠 ${t('cb_m_title')} $${fmt(mRepayPay)}`:'', lPay>0?`💳 ${t('cb_l_title')} $${fmt(lPay)}`:''].filter(Boolean).join(' ＋ ');
   const divBreak  = [divM>0?`🏠 ${t('cb_m_title')} $${fmt(divM)}`:'', divL>0?`💳 ${t('cb_l_title')} $${fmt(divL)}`:''].filter(Boolean).join(' ＋ ');
+  const cbCells = [];
+  if (divM > 0) cbCells.push({ code:'', label: `🏠 ${t('cb_m_title')} · ${t('cb_month_div')}`, value: divM, kind: 'pos' });
+  if (divL > 0) cbCells.push({ code:'', label: `💳 ${t('cb_l_title')} · ${t('cb_month_div')}`, value: divL, kind: 'pos' });
+  const mPayNow = cbCfPhase === 'grace' ? mGracePay : mRepayPay;
+  if (mPayNow > 0) cbCells.push({ code:'', label: `🏠 ${t('cb_m_title')}`, value: mPayNow, kind: 'neg' });
+  if (lPay > 0)    cbCells.push({ code:'', label: `💳 ${t('cb_l_title')}`, value: lPay, kind: 'neg' });
   renderCfWaterfall('cb_cf_summary', {
     div: divTot, pay: cbCfPhase === 'grace' ? gracePay : repayPay,
     phase: cbCfPhase, phaseFn: 'setCbCfPhase', showTabs: true,
     divBreak, payBreak: cbCfPhase === 'grace' ? payBreakG : payBreakR,
+    cells: cbCells, cellsId: 'cb_cf_cells', cellsBtnId: 'btn_cb_cf_cells',
   });
 
   // 每年現金流走勢：兩分頁逐年利息/本金/配息加總
@@ -4339,9 +4446,8 @@ try { if (localStorage.getItem('rc_watermark') === '1') toggleWatermark(true); }
 // 主題：讀取上次設定，未設定則跟隨系統
 try {
   const saved = localStorage.getItem('rc_theme');
-  if (saved && THEMES.includes(saved)) theme = saved;
-  else if (saved === 'light' || saved === 'dark') theme = saved;   // 舊格式相容
-  else theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  // 有存過就沿用；沒存過預設「岩石．河流」大地色
+  theme = (saved && THEMES.includes(saved)) ? saved : 'earth';
 } catch(e) {}
 applyTheme();
 </script>
