@@ -1485,6 +1485,7 @@ const i18n = {
     sum_invest:'合計投入金額', sum_monthly_div:'合計每月配息',
     cfs_title:'📊 每月現金流總結',
     cfs_grace_years:'寬限期', cfs_take_min:'取較小', cfs_cells_title:'明細數據（格子檢視）',
+    cfs_from_year:'第', cfs_still_in_grace:'仍在寬限期', cfs_still_grace:'仍寬限',
     cfs_note:'※ 圖表的「扣除月付金」＝「原有房貸資料、增額貸款資料、資產借出再次活化資料、預計新購屋資料」四項中的各項月付金加總；若該標題內容未填任何資料，視為 0。',
     cfs_div:'每月配息收益', cfs_pay:'扣除月付金', cfs_net:'每月淨現金流',
     wm_text:'本數據僅供參考', wm_menu_title:'浮水印文字', wm_show:'顯示浮水印', wm_hide:'關閉',
@@ -1587,6 +1588,7 @@ const i18n = {
     sum_invest:'Total Invested', sum_monthly_div:'Total Monthly Div',
     cfs_title:'📊 Monthly Cash Flow Summary',
     cfs_grace_years:'Grace', cfs_take_min:'take min', cfs_cells_title:'Detail Breakdown (cards)',
+    cfs_from_year:'From year', cfs_still_in_grace:'still in grace', cfs_still_grace:'still grace',
     cfs_note:'※ "Less Payment" in the chart = the sum of monthly payments from the four sections (Original Mortgage, Additional Loan, Asset Reactivation, New Home Purchase); sections left blank count as 0.',
     cfs_div:'Monthly Dividend', cfs_pay:'Less Payment', cfs_net:'Net Monthly Cash Flow',
     wm_text:'For Reference Only', wm_menu_title:'Watermark Text', wm_show:'Show', wm_hide:'Hide',
@@ -1852,7 +1854,7 @@ function renderCfSummaryM() {
     div: mCfData ? mCfData.monthlyDiv : null,
     pay: mCfData ? (mCfPhase === 'grace' ? mCfData.gracePay : mCfData.repayPay) : 0,
     phase: mCfPhase, phaseFn: 'setCfPhase',
-    graceNote: mCfPhase === 'grace' ? (mCfData && mCfData.graceNote) : '',
+    graceNote: mCfData ? (mCfPhase === 'grace' ? mCfData.graceNote : mCfData.repayNote) : '',
     divBreak: mCfData && mCfData.divBreak,
     payBreak: mCfData && (mCfPhase === 'grace' ? mCfData.payBreakG : mCfData.payBreakR),
     showTabs: true,
@@ -1927,7 +1929,7 @@ function renderCfWaterfall(elId, o) {
           <button class="cfs-tab ${phase==='grace'?'active':''}" onclick="${o.phaseFn}('grace')">${t('badge_grace')}</button>
           <button class="cfs-tab ${phase==='repay'?'active':''}" onclick="${o.phaseFn}('repay')">${t('badge_repay')}</button>
         </div>
-        ${phase==='grace' && o.graceNote ? `<div class="cfs-grace-note">🕓 ${o.graceNote}</div>` : ''}` : '';
+        ${o.graceNote ? `<div class="cfs-grace-note">🕓 ${o.graceNote}</div>` : ''}` : '';
   const phaseTag = o.showTabs ? `（${phase==='grace'?t('badge_grace'):t('badge_repay')}）` : '';
   el.innerHTML = `
     <div class="cfs-wrap">
@@ -2338,10 +2340,21 @@ function calcMortgage() {
   const nhLoanCF  = v('n_price') * (v('n_ltv') / 100);
   const nhGraceY  = v('n_grace');
   const nhYearsCF = v('n_years') || 30;
-  const nhGracePayCF = nhLoanCF * (v('n_grace_rate') / 100) / 12;
+  const nhGracePayCF = nhLoanCF * ((v('n_grace_rate') || v('n_rate')) / 100) / 12;
   const nhRepayPayCF = nhLoanCF > 0 ? pmt(nhLoanCF, (v('n_rate') / 100) / 12, Math.max(12, (nhYearsCF - nhGraceY) * 12)) : 0;
+
+  // ── 還本期的判定：以「最短寬限期」為切換點；各卡若自身寬限期尚未結束，仍維持寬限月付 ──
+  const graceList = [];
+  if (origLoan > 0 && gracYears > 0) graceList.push(gracYears);
+  if (nhLoanCF > 0 && nhGraceY > 0)  graceList.push(nhGraceY);
+  const boundaryY = graceList.length ? Math.min(...graceList) : 0;   // 第一個結束的寬限期（年）
+  const stillGraceA  = gracYears > boundaryY;   // 還本期時 A 仍在寬限
+  const stillGraceNH = nhGraceY  > boundaryY;   // 還本期時 E 仍在寬限
+  const origRepayCF  = stillGraceA  ? origGrace     : origRepay;
+  const nhRepayCF    = stillGraceNH ? nhGracePayCF  : nhRepayPayCF;
+
   const cfGracePay = origGrace + gracePayment + assetPayM + nhGracePayCF;
-  const cfRepayPay = origRepay + repayPayment + assetPayM + nhRepayPayCF;
+  const cfRepayPay = origRepayCF + repayPayment + assetPayM + nhRepayCF;
   const useOrig    = totalLoan <= 0 && origLoan > 0;   // 攤還表/走勢圖年限判斷用
 
   // 現金流
@@ -2502,8 +2515,12 @@ function calcMortgage() {
   });
   if (origGrace > 0) { payPartsG.push(`${tag(CODE.origGrace)}${noIcon(t('m_title'))} $${fmt(origGrace)}`);
     cellsG.push({ code: CODE.origGrace, label: noIcon(t('m_title')), value: origGrace, kind: 'neg' }); }
-  if (origRepay > 0) { payPartsR.push(`${tag(CODE.origRepay)}${noIcon(t('m_title'))} $${fmt(origRepay)}`);
-    cellsR.push({ code: CODE.origRepay, label: noIcon(t('m_title')), value: origRepay, kind: 'neg' }); }
+  if (origRepayCF > 0) {
+    const cA = stillGraceA ? CODE.origGrace : CODE.origRepay;
+    const lA = noIcon(t('m_title')) + (stillGraceA ? `（${t('cfs_still_grace')}）` : '');
+    payPartsR.push(`${tag(cA)}${lA} $${fmt(origRepayCF)}`);
+    cellsR.push({ code: cA, label: lA, value: origRepayCF, kind: 'neg' });
+  }
   // 增額貸款：清償月付(B13) 與 增貸月付(B14/B15) 各自獨立列出，任一有值即顯示
   if (repayTranchePay > 0) {
     payPartsG.push(`${tag(CODE.repayTranche)}${noIcon(t('m_addl_title'))}·${t('r_repay_tranche_pay')} $${fmt(repayTranchePay)}`);
@@ -2523,8 +2540,12 @@ function calcMortgage() {
   }
   if (nhGracePayCF > 0) { payPartsG.push(`${tag(CODE.nhGracePay)}${noIcon(t('nh_title'))} $${fmt(nhGracePayCF)}`);
     cellsG.push({ code: CODE.nhGracePay, label: noIcon(t('nh_title')), value: nhGracePayCF, kind: 'neg' }); }
-  if (nhRepayPayCF > 0) { payPartsR.push(`${tag(CODE.nhRepayPay)}${noIcon(t('nh_title'))} $${fmt(nhRepayPayCF)}`);
-    cellsR.push({ code: CODE.nhRepayPay, label: noIcon(t('nh_title')), value: nhRepayPayCF, kind: 'neg' }); }
+  if (nhRepayCF > 0) {
+    const cE = stillGraceNH ? CODE.nhGracePay : CODE.nhRepayPay;
+    const lE = noIcon(t('nh_title')) + (stillGraceNH ? `（${t('cfs_still_grace')}）` : '');
+    payPartsR.push(`${tag(cE)}${lE} $${fmt(nhRepayCF)}`);
+    cellsR.push({ code: cE, label: lE, value: nhRepayCF, kind: 'neg' });
+  }
   // 寬限期說明：列出各卡寬限期年限並取較小者
   const graceCands = [];
   if (gracYears > 0) graceCands.push({ code: 'A3', y: gracYears });
@@ -2537,8 +2558,17 @@ function calcMortgage() {
       ? `${parts} → ${t('cfs_take_min')} ${mn.y}${t('unit_yr')}`
       : `${t('cfs_grace_years')} ${mn.y}${t('unit_yr')}（${mn.code}）`;
   }
+  // 還本期說明：第幾年起、哪些項目仍在寬限
+  let repayNote = '';
+  if (boundaryY > 0) {
+    const still = [];
+    if (stillGraceA)  still.push(`A3 ${gracYears}${t('unit_yr')}`);
+    if (stillGraceNH) still.push(`E3 ${nhGraceY}${t('unit_yr')}`);
+    repayNote = `${t('cfs_from_year')} ${boundaryY + 1} ${t('unit_yr')}`
+      + (still.length ? `｜${still.join('、')} ${t('cfs_still_in_grace')}` : '');
+  }
   mCfData = { monthlyDiv, gracePay: cfGracePay, repayPay: cfRepayPay,
-              divBreak, payBreakG: join(payPartsG), payBreakR: join(payPartsR), graceNote,
+              divBreak, payBreakG: join(payPartsG), payBreakR: join(payPartsR), graceNote, repayNote,
               cellsDiv, cellsG, cellsR };
   renderCfSummaryM();
 }
