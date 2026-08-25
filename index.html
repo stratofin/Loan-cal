@@ -435,30 +435,96 @@
     .grid-top-2 { grid-template-columns: 1fr; }
   }
   @media (max-width: 600px) {
+    /* 手機整體字級縮小（iPhone 16 Pro 等 6.x 吋機型更貼合） */
+    body { font-size: 12.5px; }
     .grid-top, .grid-3, .grid-2, .grid-top-2, .scenario-grid { grid-template-columns: 1fr; }
-    .field label { flex: 0 0 90px; font-size: 0.74rem; }
-    .field-hint { margin-left: 96px; font-size: 0.68rem; }
+    .field { gap: 5px; margin-bottom: 5px; }
+    .field label { flex: 0 0 84px; font-size: 0.7rem; }
+    .field-hint { margin-left: 89px; font-size: 0.63rem; line-height: 1.35; }
+    input[type=number] { padding: 4px 26px 4px 7px; font-size: 0.8rem; }
+    .input-wrap .unit { font-size: 0.7rem; right: 6px; }
+    /* Cards */
+    .card { padding: 9px 10px; }
+    .card-title { font-size: 0.8rem; }
+    .card-code { width: 17px; height: 17px; font-size: 0.62rem; }
+    .code-badge { font-size: 0.56rem; min-width: 19px; padding: 1px 3px; }
+    .cr-row .cr-label { font-size: 0.68rem; }
+    .cr-row .cr-value { font-size: 0.78rem; }
+    .cr-note { font-size: 0.58rem; }
+    .subgroup-label { font-size: 0.66rem; }
+    .btn-sub { font-size: 0.6rem; padding: 1px 5px; }
+    .btn-clear-sm, .btn-restore-sm, .btn-collapse { font-size: 0.65rem; padding: 2px 7px; }
     /* Header: hide subtitle, compress padding */
-    .header { padding: 8px 10px; gap: 6px; }
+    .header { padding: 6px 8px; gap: 5px; row-gap: 5px; }
     .header p { display: none; }
-    .header-icon { font-size: 1.05rem; }
-    .header h1 { font-size: 0.92rem; }
-    .btn-header-icon { padding: 3px 7px; font-size: 0.82rem; }
-    .btn-pdf { padding: 4px 8px; font-size: 0.76rem; }
-    .btn-lang { padding: 4px 8px; font-size: 0.76rem; letter-spacing: 0; }
+    .header-icon { font-size: 1rem; }
+    .header h1 { font-size: 0.85rem; }
+    .header .btn-header-icon, .header .btn-clear-menu, .header .btn-pdf,
+    .header .btn-lang, .header .unit-select, .header .font-zoom {
+      font-size: 0.7rem; padding: 3px 7px; height: 26px; border-radius: 5px;
+    }
+    .header .unit-select { padding: 0 5px; }
+    .header .font-zoom .fz-label { font-size: 0.75rem; }
+    .header .font-zoom button { font-size: 0.52rem; }
     /* Tabs: horizontal scroll on small screens */
     .tabs { padding: 0 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; }
-    .tab { padding: 8px 10px; font-size: 0.8rem; white-space: nowrap; flex-shrink: 0; }
+    .tab { padding: 7px 9px; font-size: 0.74rem; white-space: nowrap; flex-shrink: 0; }
+    .test-badge { font-size: 0.55rem; padding: 1px 4px; }
     /* Main content */
-    .main { padding: 8px; }
-    .result-grid { grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); }
-    .cashflow-box .cf-value { font-size: 1.05rem; }
-    /* Export dropdown opens to the left on mobile to stay in viewport */
-    .export-dropdown { right: auto; left: 0; }
+    .main { padding: 7px; }
+    .result-grid { grid-template-columns: repeat(auto-fill, minmax(120px,1fr)); }
+    .cashflow-box .cf-value { font-size: 1rem; }
+    .cashflow-box .cf-label { font-size: 0.66rem; }
+    .summary-bar { grid-template-columns: repeat(auto-fill, minmax(132px,1fr)); gap: 6px; }
+    .summary-bar-item { padding: 7px 9px; }
+    .summary-bar-item .sb-label { font-size: 0.63rem; }
+    .summary-bar-item .sb-value { font-size: 0.88rem; }
+    .cfs-lbl { font-size: 0.7rem; }
+    .cfs-break { font-size: 0.6rem; }
+    .cfs-card-value { font-size: 1.3rem; }
+    .cfs-card-title { font-size: 0.75rem; }
+    .cfs-chip { font-size: 0.65rem; }
+    .cfs-cells-title { font-size: 0.7rem; }
+    .disclaimer-bar { font-size: 0.65rem; }
+    .bench-rate { font-size: 1.4rem; }
+    .bench-name { font-size: 0.72rem; }
+    .bench-date, .bench-btn, .bench-link { font-size: 0.65rem; }
+    tbody td, thead th { font-size: 0.68rem; padding: 4px 6px; }
+    /* Dropdowns：靠右對齊並限制寬度，避免飄出畫面 */
+    .export-dropdown { right: 0; left: auto; max-width: calc(100vw - 16px); }
+    #wm-dropdown { width: 200px; }
+    /* 多重貸款：資料列改為自動換行的彈性排列，避免固定欄寬撐破畫面 */
+    .multi-block-body { padding: 8px 7px; }
+    .loan-col-head, .div-col-head { display: none; }        /* 手機隱藏欄標題，改用 placeholder */
+    .multi-row.loan-row, .multi-row.div-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+    }
+    .multi-row > * { min-width: 0; }
+    .multi-row .row-num   { flex: 0 0 20px; }
+    .multi-row .btn-del   { flex: 0 0 22px; }
+    .multi-row .multi-input { flex: 1 1 64px; min-width: 58px; font-size: 0.75rem; padding: 4px 5px; }
+    .multi-row .btn-mode  { flex: 0 0 auto; width: auto; padding: 3px 8px; }
+    .multi-row .row-result { flex: 1 1 100%; text-align: right; font-size: 0.72rem; }
+    /* 分項明細表：可橫向捲動，不撐破版面 */
+    #multi_loan_detail, #multi_div_detail { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .detail-table { font-size: 0.68rem; min-width: 340px; }
+    .detail-table th, .detail-table td { padding: 4px 5px; }
     /* Modals */
     .modal-box { margin: 8px; border-radius: 10px; }
     /* Sensitivity table: slightly smaller on mobile */
-    #m_sensitivity, #l_sensitivity { font-size: 0.7rem; }
+    #m_sensitivity, #l_sensitivity { font-size: 0.66rem; }
+    /* 現金流總結：縮小最小寬度，讓左右區塊在窄螢幕自然堆疊 */
+    .cfs-left { min-width: 0; flex-basis: 100%; }
+    .cfs-card { min-width: 0; flex-basis: 100%; padding: 11px; }
+    .cfs-bars { height: 120px; gap: 8px; }
+    .bench-box { padding: 8px 10px; gap: 10px; }
+    .bench-main { padding-right: 10px; }
+    .bench-meta { min-width: 0; }
+    /* 全域防溢出安全網 */
+    body { overflow-x: hidden; }
+    .card, .summary-bar-item, .cr-row, .field, .plan-item { min-width: 0; }
+    .cr-row .cr-label { overflow-wrap: anywhere; }
+    .card-title { overflow-wrap: anywhere; }
   }
   @media (max-width: 400px) {
     .header h1 { font-size: 0.82rem; }
@@ -1826,12 +1892,31 @@ function toggleWatermark(force) {
   try { localStorage.setItem('rc_watermark', watermarkOn ? '1' : '0'); } catch(e) {}
 }
 // 💧 選單：設定浮水印文字
+// 手機上把下拉面板固定在畫面內（避免飄出邊界）
+function clampDropdown(dd, btn) {
+  if (!dd || !btn) return;
+  if (window.innerWidth > 600) {   // 桌機：維持原本相對定位
+    dd.style.position = ''; dd.style.top = ''; dd.style.left = ''; dd.style.right = ''; dd.style.width = '';
+    return;
+  }
+  const r = btn.getBoundingClientRect();
+  const w = Math.min(dd.offsetWidth || 220, window.innerWidth - 16);
+  let left = r.left + r.width / 2 - w / 2;               // 以按鈕為中心
+  left = Math.max(8, Math.min(left, window.innerWidth - w - 8));  // 夾在畫面內
+  dd.style.position = 'fixed';
+  dd.style.top = Math.round(r.bottom + 6) + 'px';
+  dd.style.left = Math.round(left) + 'px';
+  dd.style.right = 'auto';
+  dd.style.width = w + 'px';
+}
+
 function toggleWmMenu(e) {
   e.stopPropagation();
   const dd = document.getElementById('wm-dropdown');
   const input = document.getElementById('wm-text-input');
   if (input) { input.value = wmCustom; input.placeholder = t('wm_text'); }
   dd.classList.toggle('open');
+  if (dd.classList.contains('open')) clampDropdown(dd, document.getElementById('btn_wm'));
   document.getElementById('export-dropdown')?.classList.remove('open');
   document.getElementById('clear-dropdown')?.classList.remove('open');
 }
@@ -3967,15 +4052,21 @@ function refreshTooltips() { initTooltips(); }
 // ── Export dropdown ────────────────────────────────────────────────────────
 function toggleExportMenu(e) {
   e.stopPropagation();
-  document.getElementById('export-dropdown').classList.toggle('open');
+  const dd = document.getElementById('export-dropdown');
+  dd.classList.toggle('open');
+  if (dd.classList.contains('open')) clampDropdown(dd, e.currentTarget || e.target);
   document.getElementById('clear-dropdown')?.classList.remove('open');
+  document.getElementById('wm-dropdown')?.classList.remove('open');
 }
 
 // ─── 全部清除選單 ──────────────────────────────────────────────────────────
 function toggleClearMenu(e) {
   e.stopPropagation();
-  document.getElementById('clear-dropdown').classList.toggle('open');
+  const dd = document.getElementById('clear-dropdown');
+  dd.classList.toggle('open');
+  if (dd.classList.contains('open')) clampDropdown(dd, e.currentTarget || e.target);
   document.getElementById('export-dropdown')?.classList.remove('open');
+  document.getElementById('wm-dropdown')?.classList.remove('open');
 }
 function clearMenuAction(which) {
   document.getElementById('clear-dropdown').classList.remove('open');
